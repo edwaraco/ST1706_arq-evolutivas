@@ -54,11 +54,11 @@ La sección de arquitectura se divide en documentos especializados que explican 
 
 ## Cómo Navegar este Documento
 
-Si buscas una visión general rápida, comienza por el [Resumen Ejecutivo](01-resumen-ejecutivo.md) y luego revisa los [Diagramas C4](05-diagramas-c4.md) para visualizar la estructura del sistema.
+Si se busca una visión general rápida, se recomienda comenzar por el [Resumen Ejecutivo](01-resumen-ejecutivo.md) y luego revisar los [Diagramas C4](05-diagramas-c4.md) para visualizar la estructura del sistema.
 
-Si te interesa entender las decisiones arquitectónicas, la sección de [Alternativas Descartadas](03-arquitectura/01-alternativas-descartadas.md) explica por qué se eligió esta arquitectura sobre otras opciones comunes. Luego puedes profundizar en cada patrón según tu interés.
+Si se desea entender las decisiones arquitectónicas, la sección de [Alternativas Descartadas](03-arquitectura/01-alternativas-descartadas.md) explica por qué se eligió esta arquitectura sobre otras opciones comunes. Luego se puede profundizar en cada patrón según el interés particular.
 
-Si quieres evaluar cómo se validan los requisitos, las [Funciones Fitness](04-funciones-fitness.md) muestran las métricas concretas que el sistema debe cumplir y cómo se automatizan estas verificaciones.
+Si se requiere evaluar cómo se validan los requisitos, las [Funciones Fitness](04-funciones-fitness.md) muestran las métricas concretas que el sistema debe cumplir y cómo se automatizan estas verificaciones.
 
 ## Contexto Académico
 

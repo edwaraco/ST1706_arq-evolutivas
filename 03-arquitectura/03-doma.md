@@ -1,6 +1,6 @@
 ### 3.6 DOMA: Dominios Autónomos con Gateway Interno
 
-Se adopta **DOMA** (Domain-Oriented Microservice Architecture) con una diferencia clave: **el Gateway NO es una capa separada, sino parte integral de cada dominio**. Cada dominio es una unidad autónoma que incluye su propio gateway, servicios, base de datos y publicador de eventos.
+Se adopta DOMA (Domain-Oriented Microservice Architecture) con una diferencia clave: el Gateway NO es una capa separada, sino parte integral de cada dominio. Cada dominio es una unidad autónoma que incluye su propio gateway, servicios, base de datos y publicador de eventos.
 
 #### Anatomía de un Dominio Autónomo
 
@@ -74,7 +74,7 @@ graph TB
         ACCOUNTS["Accounts Domain"]
         DISPERSION["Dispersion Domain"]
         ANTIFRAUDE["Antifraude"]
-        JURIDICO["Juridico"]
+        JURIDICO["Jurídico"]
     end
 
     subgraph SUPPORTING["Capa 2: Supporting Business"]

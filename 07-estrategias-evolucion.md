@@ -275,7 +275,75 @@ Utilizaremos Apache Kafka (Amazon MSK) porque...
 - Review obligatorio de ADRs en cambios arquitectónicos
 - Template estandarizado
 
-### 7.9 Roadmap de Evolución
+### 7.9 Consideraciones de Viabilidad: Del Ideal al Mundo Real
+
+La arquitectura presentada en este documento representa el **estado objetivo** de un sistema maduro. Sin embargo, construir todo desde el día uno sería:
+
+- **Costoso:** Requeriría un equipo grande y presupuesto significativo
+- **Riesgoso:** Validar el mercado antes de invertir en complejidad
+- **Innecesario:** YAGNI (You Aren't Gonna Need It) - la complejidad debe justificarse con demanda real
+
+**Principio arquitectónico:** Una arquitectura evolutiva permite partir simple y crecer según validación de mercado.
+
+#### 7.9.1 Fases de Implementación Recomendadas
+
+```mermaid
+graph TB
+    subgraph "Fase 1: MVP (Meses 0-6)"
+        F1[3 microservicios<br/>Event-Driven básico<br/>6-8 RNF críticos]
+    end
+
+    subgraph "Fase 2: Expansión (Meses 7-12)"
+        F2[+ Dispersión<br/>+ Saga Pattern<br/>+ ACH]
+    end
+
+    subgraph "Fase 3: Extensibilidad (Año 2)"
+        F3[+ Microkernel<br/>+ CQRS<br/>+ Marketplace]
+    end
+
+    subgraph "Fase 4: Compliance Total (Año 2+)"
+        F4[+ Event Sourcing<br/>+ Dominio Jurídico<br/>+ Auditoría completa]
+    end
+
+    F1 --> F2 --> F3 --> F4
+```
+
+#### 7.9.2 Detalle por Fase
+
+| Fase | Alcance Funcional | Patrones | RNF Priorizados | Fitness Functions |
+|------|-------------------|----------|-----------------|-------------------|
+| **MVP** | Transferencias filiales, Billetera básica | Event-Driven, Hexagonal | Seguridad, Rendimiento, Disponibilidad, Escalabilidad | ~15-20 |
+| **Expansión** | ACH, Dispersión de nómina | + Saga Pattern | + Resiliencia, Tolerancia a Fallos | ~25-30 |
+| **Extensibilidad** | Marketplace, Terceros | + Microkernel, CQRS | + Adaptabilidad, Integrabilidad | ~40 |
+| **Compliance** | Reportes regulatorios, Auditoría | + Event Sourcing | + Auditabilidad, Trazabilidad completa | ~56 (total) |
+
+#### 7.9.3 Qué NO construir en el MVP
+
+| Componente | Razón para diferir | Alternativa MVP |
+|------------|-------------------|-----------------|
+| **Microkernel/Plugins** | Solo 3-4 bancos iniciales, no hay terceros | Integraciones directas (hardcoded) |
+| **CQRS** | Volumen de lectura no justifica complejidad | PostgreSQL con read replicas |
+| **Event Sourcing** | Auditoría básica suficiente inicialmente | Logs + tabla de auditoría |
+| **Dominio Jurídico** | Reportes manuales aceptables al inicio | Excel + proceso manual |
+| **20 FF Arquitectónicas** | Equipo pequeño, priorizar valor | 5-8 FF críticas (DOMA, Hexagonal básico) |
+
+#### 7.9.4 Criterios para Avanzar de Fase
+
+| De → A | Trigger para avanzar |
+|--------|---------------------|
+| MVP → Expansión | >10K usuarios activos, necesidad de ACH validada |
+| Expansión → Extensibilidad | Demanda de terceros, >3 integraciones pendientes |
+| Extensibilidad → Compliance | Requerimiento regulatorio formal, >50K transacciones/día |
+
+#### 7.9.5 Justificación Arquitectónica
+
+> *"La Fase 1 cubre el 80% del valor de negocio con el 30% de la complejidad arquitectónica. Las fases posteriores se activan cuando la demanda real lo justifica, no por especulación."*
+
+Este enfoque es consistente con el principio de **Arquitectura Evolutiva**: el sistema crece orgánicamente según las necesidades validadas, no según un diseño especulativo.
+
+---
+
+### 7.10 Roadmap de Evolución
 
 ```mermaid
 gantt
@@ -332,6 +400,22 @@ gantt
 - [ ] Reportes a Superintendencia automatizados
 - [ ] Extractos trimestrales a bancos
 - [ ] Detección de fraude activa
+
+---
+
+## Referencias
+
+- Brown, S. (2018). *The C4 Model for Visualising Software Architecture*. https://c4model.com/
+- Cockburn, A. (2005). *Hexagonal Architecture*. https://alistair.cockburn.us/hexagonal-architecture/
+- Conway, M. E. (1968). How Do Committees Invent? *Datamation*, 14(5), 28-31.
+- Dehghani, Z. (2022). *Data Mesh: Delivering Data-Driven Value at Scale*. O'Reilly Media.
+- Fowler, M. (2014). *Microservices*. https://martinfowler.com/articles/microservices.html
+- Ford, N., Parsons, R., & Kua, P. (2017). *Building Evolutionary Architectures: Support Constant Change*. O'Reilly Media.
+- Hohpe, G., & Woolf, B. (2003). *Enterprise Integration Patterns: Designing, Building, and Deploying Messaging Solutions*. Addison-Wesley Professional.
+- Newman, S. (2021). *Building Microservices: Designing Fine-Grained Systems* (2nd ed.). O'Reilly Media.
+- Richardson, C. (2018). *Microservices Patterns: With Examples in Java*. Manning Publications.
+- Richards, M., & Ford, N. (2020). *Fundamentals of Software Architecture: An Engineering Approach*. O'Reilly Media.
+- Vernon, V. (2013). *Implementing Domain-Driven Design*. Addison-Wesley Professional.
 
 ---
 

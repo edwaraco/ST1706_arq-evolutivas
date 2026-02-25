@@ -42,6 +42,22 @@ graph LR
     C2 --> AU2
 ```
 
+### 4.0.1 Dos Categorías de Fitness Functions
+
+Según "Building Evolutionary Architectures" (Ford, Parsons, Kua), las fitness functions se dividen en dos categorías **complementarias**:
+
+| Categoría | Qué protege | Pregunta que responde |
+|-----------|-------------|----------------------|
+| **RNF (4.1-4.14)** | Comportamiento del sistema | ¿Funciona bien para los usuarios? |
+| **Arquitectónicas (4.15)** | Estructura del código | ¿Podrá evolucionar sin degradarse? |
+
+**¿Por qué ambas son necesarias?**
+
+- **Solo RNF:** El sistema funciona hoy, pero la arquitectura se degrada silenciosamente. Eventualmente, los cambios serán costosos y los RNF comenzarán a fallar.
+- **Solo Arquitectónicas:** La estructura es correcta, pero el sistema podría ser lento, inseguro o inestable.
+
+**Relación entre ellas:** Las FF arquitectónicas protegen la estructura que **habilita** los RNF a largo plazo. Por ejemplo, mantener plugins independientes (arquitectónica) permite agregar nuevos proveedores sin afectar rendimiento (RNF).
+
 ### 4.1 Disponibilidad
 
 | ID | Función Fitness | Umbral | Alcance | Cadencia | Automatización |
@@ -49,20 +65,9 @@ graph LR
 | **FF-DISP-01** | Uptime Check | ≥ 99.95% mensual | Atómica | Continua | Automatizada |
 | **FF-DISP-02** | Service Health | ≥ 90% instancias sanas | Holística | Continua | Automatizada |
 
-```python
-# FF-DISP-01: Uptime Check [Atómica | Continua | Automatizada]
-def fitness_uptime(period_days=30):
-    total_checks = get_health_checks_count(period_days)
-    successful_checks = get_successful_checks_count(period_days)
-    uptime_percentage = (successful_checks / total_checks) * 100
-    return uptime_percentage >= 99.95
+**FF-DISP-01: Uptime Check** - Mide el porcentaje de tiempo que el sistema está operativo. Se calcula dividiendo los health checks exitosos entre el total de checks en un período (típicamente 30 días). El sistema debe mantener al menos 99.95% de disponibilidad.
 
-# FF-DISP-02: Service Health [Holística | Continua | Automatizada]
-def fitness_service_health():
-    services = get_all_services()
-    healthy_ratio = sum(s.healthy_instances / s.total_instances for s in services) / len(services)
-    return healthy_ratio >= 0.90
-```
+**FF-DISP-02: Service Health** - Evalúa la proporción de instancias sanas en todos los servicios. Calcula el ratio de instancias healthy vs total por servicio y promedia. Al menos 90% de las instancias deben estar sanas en todo momento.
 
 ### 4.2 Rendimiento
 
@@ -72,24 +77,11 @@ def fitness_service_health():
 | **FF-PERF-02** | Throughput | ≥ 500 TPS | Atómica | Continua | Automatizada |
 | **FF-PERF-03** | Load Test Results | Sin degradación | Holística | Activada (pre-release) | Automatizada |
 
-```python
-# FF-PERF-01: Response Time P95 [Atómica | Continua | Automatizada]
-def fitness_response_time_p95():
-    latencies = get_api_latencies(last_minutes=5)
-    p95 = percentile(latencies, 95)
-    return p95 < 2000
+**FF-PERF-01: Response Time P95** - Mide el percentil 95 de latencias de API en los últimos 5 minutos. El 95% de las requests deben completarse en menos de 2 segundos.
 
-# FF-PERF-02: Throughput [Atómica | Continua | Automatizada]
-def fitness_throughput():
-    tps = get_transactions_per_second(last_minutes=1)
-    return tps >= 500
+**FF-PERF-02: Throughput** - Mide las transacciones procesadas por segundo. El sistema debe sostener al menos 500 TPS en operación normal.
 
-# FF-PERF-03: Load Test Results [Holística | Activada | Automatizada]
-def fitness_load_test():
-    """Se ejecuta en pipeline de CI/CD antes de release"""
-    results = run_load_test(duration_minutes=30, target_tps=1000)
-    return results.p95_latency < 2000 and results.error_rate < 0.01
-```
+**FF-PERF-03: Load Test Results** - Se ejecuta en el pipeline CI/CD antes de cada release. Simula carga de 1000 TPS durante 30 minutos y valida que la latencia P95 se mantenga < 2s y el error rate < 1%.
 
 ### 4.3 Escalabilidad
 
@@ -98,25 +90,9 @@ def fitness_load_test():
 | **FF-ESCL-01** | Auto-scaling Response | < 2 min | Atómica | Activada (scaling event) | Automatizada |
 | **FF-ESCL-02** | Linear Scalability | ≥ 0.8 eficiencia | Holística | Activada (semanal) | Automatizada |
 
-```python
-# FF-ESCL-01: Auto-scaling Response [Atómica | Activada | Automatizada]
-def fitness_autoscaling_response():
-    scaling_events = get_scaling_events(last_days=7)
-    if not scaling_events:
-        return True
-    avg_scale_time = mean([e.time_to_scale for e in scaling_events])
-    return avg_scale_time < 120  # seconds
+**FF-ESCL-01: Auto-scaling Response** - Mide el tiempo promedio que toma escalar instancias cuando se detecta necesidad. El auto-scaling debe completarse en menos de 2 minutos desde que se activa.
 
-# FF-ESCL-02: Linear Scalability [Holística | Activada | Automatizada]
-def fitness_linear_scalability():
-    """Se ejecuta semanalmente en ambiente de staging"""
-    baseline_tps = get_baseline_throughput()
-    current_replicas = get_current_replicas()
-    expected_tps = baseline_tps * current_replicas
-    actual_tps = get_current_throughput()
-    efficiency = actual_tps / expected_tps
-    return efficiency >= 0.8
-```
+**FF-ESCL-02: Linear Scalability** - Se ejecuta semanalmente en staging. Compara el throughput actual vs el esperado (baseline × replicas). La eficiencia debe ser ≥ 80%, indicando que duplicar recursos duplica (aproximadamente) la capacidad.
 
 ### 4.4 Seguridad
 
@@ -126,26 +102,11 @@ def fitness_linear_scalability():
 | **FF-SEC-02** | OWASP Compliance | 100% controles | Holística | Activada (semanal) | Automatizada |
 | **FF-SEC-03** | Penetration Test | Sin brechas críticas | Holística | Activada (trimestral) | Manual |
 
-```python
-# FF-SEC-01: Vulnerability Scan [Atómica | Activada | Automatizada]
-def fitness_vulnerability_scan():
-    """Se ejecuta en cada PR y deploy"""
-    scan_results = run_security_scan()
-    critical = scan_results.count_by_severity('CRITICAL')
-    high = scan_results.count_by_severity('HIGH')
-    return critical == 0 and high < 5
+**FF-SEC-01: Vulnerability Scan** - Se ejecuta en cada PR y deploy. Escanea el código en busca de vulnerabilidades. No debe haber vulnerabilidades críticas y menos de 5 altas para aprobar.
 
-# FF-SEC-02: OWASP Compliance [Holística | Activada | Automatizada]
-def fitness_owasp_compliance():
-    """Se ejecuta semanalmente"""
-    owasp_controls = get_owasp_top10_controls()
-    implemented = sum(1 for c in owasp_controls if c.is_implemented)
-    return (implemented / len(owasp_controls)) == 1.0
+**FF-SEC-02: OWASP Compliance** - Se ejecuta semanalmente. Verifica que el 100% de los controles OWASP Top 10 estén implementados (inyección, autenticación rota, exposición de datos, etc.).
 
-# FF-SEC-03: Penetration Test [Holística | Activada | Manual]
-# Ejecutado por equipo de seguridad externo cada trimestre
-# Resultado documentado en reporte de auditoría
-```
+**FF-SEC-03: Penetration Test** - Ejecutado por equipo de seguridad externo cada trimestre. El resultado se documenta en reporte de auditoría y no debe tener brechas críticas.
 
 ### 4.5 Resiliencia
 
@@ -155,31 +116,11 @@ def fitness_owasp_compliance():
 | **FF-RES-02** | Recovery Time (MTTR) | < 5 min | Atómica | Activada (incidente) | Automatizada |
 | **FF-RES-03** | Chaos Engineering Results | Sistema estable | Holística | Activada (mensual) | Automatizada |
 
-```python
-# FF-RES-01: Circuit Breaker Effectiveness [Atómica | Continua | Automatizada]
-def fitness_circuit_breaker():
-    failures = get_downstream_failures(last_hours=24)
-    if not failures:
-        return True
-    isolated = sum(1 for f in failures if f.was_isolated)
-    return (isolated / len(failures)) >= 0.95
+**FF-RES-01: Circuit Breaker Effectiveness** - Mide qué porcentaje de fallos downstream fueron aislados por circuit breakers. Al menos 95% de los fallos deben ser contenidos sin propagarse.
 
-# FF-RES-02: Recovery Time [Atómica | Activada | Automatizada]
-def fitness_recovery_time():
-    """Se calcula después de cada incidente"""
-    incidents = get_incidents(last_days=30)
-    if not incidents:
-        return True
-    avg_mttr = mean([i.recovery_time for i in incidents])
-    return avg_mttr < 300  # seconds
+**FF-RES-02: Recovery Time (MTTR)** - Se calcula después de cada incidente. El tiempo promedio de recuperación (Mean Time To Recovery) debe ser menor a 5 minutos.
 
-# FF-RES-03: Chaos Engineering Results [Holística | Activada | Automatizada]
-def fitness_chaos_engineering():
-    """Se ejecuta mensualmente con Chaos Monkey/Litmus"""
-    experiments = get_chaos_experiments(last_month=1)
-    passed = sum(1 for e in experiments if e.system_remained_stable)
-    return (passed / len(experiments)) >= 0.95 if experiments else True
-```
+**FF-RES-03: Chaos Engineering Results** - Se ejecuta mensualmente con Chaos Monkey/Litmus. Introduce fallos controlados y verifica que el sistema se mantiene estable. Al menos 95% de los experimentos deben pasar.
 
 ### 4.6 Tolerancia a Fallos
 
@@ -188,20 +129,9 @@ def fitness_chaos_engineering():
 | **FF-TOL-01** | Saga Completion Rate | ≥ 99.9% | Holística | Continua | Automatizada |
 | **FF-TOL-02** | DLQ Pending Messages | < 100 | Atómica | Continua | Automatizada |
 
-```python
-# FF-TOL-01: Saga Completion Rate [Holística | Continua | Automatizada]
-def fitness_saga_completion():
-    sagas = get_sagas(last_days=1)
-    if not sagas:
-        return True
-    completed_or_compensated = sum(1 for s in sagas if s.status in ['COMPLETED', 'COMPENSATED'])
-    return (completed_or_compensated / len(sagas)) >= 0.999
+**FF-TOL-01: Saga Completion Rate** - Mide el porcentaje de sagas que terminan exitosamente (COMPLETED) o se compensan correctamente (COMPENSATED). Debe ser ≥ 99.9% para fortalecer la consistencia eventual.
 
-# FF-TOL-02: DLQ Processing [Atómica | Continua | Automatizada]
-def fitness_dlq_processing():
-    dlq_messages = get_dlq_pending_count()
-    return dlq_messages < 100
-```
+**FF-TOL-02: DLQ Pending Messages** - Monitorea mensajes pendientes en Dead Letter Queues. Menos de 100 mensajes indica que los errores se están procesando a tiempo.
 
 ### 4.7 Auditabilidad
 
@@ -211,28 +141,11 @@ def fitness_dlq_processing():
 | **FF-AUD-02** | Log Integrity | 100% sin alteraciones | Holística | Activada (diario) | Automatizada |
 | **FF-AUD-03** | Audit Trail Review | Cumplimiento regulatorio | Holística | Activada (trimestral) | Manual |
 
-```python
-# FF-AUD-01: Event Coverage [Atómica | Continua | Automatizada]
-def fitness_audit_coverage():
-    transactions = get_transactions(last_days=1)
-    if not transactions:
-        return True
-    audited = sum(1 for t in transactions if t.has_complete_audit_trail)
-    return (audited / len(transactions)) == 1.0
+**FF-AUD-01: Event Coverage** - Verifica que el 100% de las transacciones tienen trail de auditoría completo. Cada transacción debe tener todos los eventos registrados.
 
-# FF-AUD-02: Log Integrity [Holística | Activada | Automatizada]
-def fitness_log_integrity():
-    """Se ejecuta diariamente"""
-    log_chains = get_audit_log_chains(last_days=1)
-    if not log_chains:
-        return True
-    valid_chains = sum(1 for c in log_chains if verify_chain_integrity(c))
-    return (valid_chains / len(log_chains)) == 1.0
+**FF-AUD-02: Log Integrity** - Se ejecuta diariamente. Verifica la integridad de las cadenas de logs de auditoría (sin alteraciones, sin gaps). Usa verificación de hash para detectar modificaciones.
 
-# FF-AUD-03: Audit Trail Review [Holística | Activada | Manual]
-# Ejecutado por equipo de compliance cada trimestre
-# Verifica que los registros cumplen requisitos de Superintendencia
-```
+**FF-AUD-03: Audit Trail Review** - Ejecutado por equipo de compliance cada trimestre. Verifica que los registros cumplen requisitos de la Superintendencia Financiera.
 
 ### 4.8 Usabilidad
 
@@ -242,28 +155,11 @@ def fitness_log_integrity():
 | **FF-USA-02** | UX Error Rate | < 0.5/sesión | Atómica | Continua | Automatizada |
 | **FF-USA-03** | SUS Score | ≥ 80 | Holística | Activada (trimestral) | Manual |
 
-```python
-# FF-USA-01: Task Success Rate [Holística | Continua | Automatizada]
-def fitness_task_success():
-    user_sessions = get_user_sessions(last_days=7)
-    if not user_sessions:
-        return True
-    successful_tasks = sum(s.completed_tasks for s in user_sessions)
-    total_tasks = sum(s.attempted_tasks for s in user_sessions)
-    return (successful_tasks / total_tasks) >= 0.95 if total_tasks > 0 else True
+**FF-USA-01: Task Success Rate** - Mide el porcentaje de tareas completadas vs intentadas por usuarios en los últimos 7 días. Al menos 95% de las tareas iniciadas deben completarse exitosamente.
 
-# FF-USA-02: Error Rate UX [Atómica | Continua | Automatizada]
-def fitness_ux_error_rate():
-    sessions = get_user_sessions(last_days=1)
-    if not sessions:
-        return True
-    avg_errors = mean([s.user_errors for s in sessions])
-    return avg_errors < 0.5
+**FF-USA-02: UX Error Rate** - Mide el promedio de errores de usuario por sesión. Debe ser menor a 0.5 errores por sesión, indicando una interfaz intuitiva.
 
-# FF-USA-03: SUS Score [Holística | Activada | Manual]
-# System Usability Scale survey ejecutado trimestralmente
-# Requiere participación de usuarios reales
-```
+**FF-USA-03: SUS Score** - System Usability Scale survey ejecutado trimestralmente con usuarios reales. El score debe ser ≥ 80 (considerado "bueno" en la escala SUS).
 
 ### 4.9 Integrabilidad
 
@@ -273,28 +169,11 @@ def fitness_ux_error_rate():
 | **FF-INT-02** | Integration Health | ≥ 95% | Holística | Continua | Automatizada |
 | **FF-INT-03** | Contract Test Pass Rate | 100% | Atómica | Activada (PR) | Automatizada |
 
-```python
-# FF-INT-01: API Contract Compliance [Atómica | Activada | Automatizada]
-def fitness_api_contracts():
-    """Se ejecuta en cada deploy"""
-    apis = get_all_apis()
-    compliant = sum(1 for a in apis if validate_openapi_contract(a))
-    return (compliant / len(apis)) == 1.0
+**FF-INT-01: API Contract Compliance** - Se ejecuta en cada deploy. Valida que el 100% de las APIs cumplen con su especificación OpenAPI (endpoints, schemas, códigos de respuesta).
 
-# FF-INT-02: Integration Health [Holística | Continua | Automatizada]
-def fitness_integration_health():
-    integrations = get_external_integrations()
-    if not integrations:
-        return True
-    healthy = sum(1 for i in integrations if i.is_healthy)
-    return (healthy / len(integrations)) >= 0.95
+**FF-INT-02: Integration Health** - Monitorea continuamente la salud de integraciones externas (bancos, PSE, proveedores). Al menos 95% deben estar operativas.
 
-# FF-INT-03: Contract Test Pass Rate [Atómica | Activada | Automatizada]
-def fitness_contract_tests():
-    """Pact tests ejecutados en cada PR"""
-    contract_results = run_pact_tests()
-    return contract_results.all_passed
-```
+**FF-INT-03: Contract Test Pass Rate** - Tests Pact ejecutados en cada PR. Verifican que los cambios no rompen contratos con consumidores. Debe ser 100% para aprobar merge.
 
 ### 4.10 Observabilidad
 
@@ -304,31 +183,11 @@ def fitness_contract_tests():
 | **FF-OBS-02** | Trace Completeness | ≥ 99% | Holística | Continua | Automatizada |
 | **FF-OBS-03** | Alert Response Time | < 5 min | Atómica | Activada (alerta) | Automatizada |
 
-```python
-# FF-OBS-01: Metric Coverage [Atómica | Activada | Automatizada]
-def fitness_metric_coverage():
-    """Se valida en cada deploy"""
-    services = get_all_services()
-    with_metrics = sum(1 for s in services if s.has_required_metrics)
-    return (with_metrics / len(services)) == 1.0
+**FF-OBS-01: Metric Coverage** - Se valida en cada deploy. El 100% de los servicios deben exponer las métricas requeridas (latencia, throughput, errores, saturación).
 
-# FF-OBS-02: Trace Completeness [Holística | Continua | Automatizada]
-def fitness_trace_completeness():
-    requests = get_requests(last_hours=1)
-    if not requests:
-        return True
-    traced = sum(1 for r in requests if r.has_complete_trace)
-    return (traced / len(requests)) >= 0.99
+**FF-OBS-02: Trace Completeness** - Verifica que ≥ 99% de las requests tienen trace distribuido completo (span desde ingress hasta todos los servicios downstream).
 
-# FF-OBS-03: Alert Response Time [Atómica | Activada | Automatizada]
-def fitness_alert_response():
-    """Se mide después de cada alerta"""
-    alerts = get_alerts(last_days=7)
-    if not alerts:
-        return True
-    avg_response = mean([a.time_to_acknowledge for a in alerts])
-    return avg_response < 300  # 5 minutes
-```
+**FF-OBS-03: Alert Response Time** - Mide el tiempo promedio desde que se dispara una alerta hasta que es acknowledged. Debe ser < 5 minutos para facilitar una respuesta rápida a incidentes.
 
 ### 4.11 Consistencia de Datos
 
@@ -337,22 +196,9 @@ def fitness_alert_response():
 | **FF-CON-01** | Balance Reconciliation | 0 discrepancias | Holística | Activada (diario) | Automatizada |
 | **FF-CON-02** | Event Ordering | 100% ordenados | Atómica | Continua | Automatizada |
 
-```python
-# FF-CON-01: Balance Reconciliation [Holística | Activada | Automatizada]
-def fitness_balance_reconciliation():
-    """Se ejecuta diariamente a las 2:00 AM"""
-    accounts = get_all_accounts()
-    discrepancies = reconcile_balances(accounts)
-    return len(discrepancies) == 0
+**FF-CON-01: Balance Reconciliation** - Se ejecuta diariamente (típicamente 2:00 AM). Compara saldos calculados desde eventos vs saldos en BD. Cero discrepancias indica consistencia perfecta.
 
-# FF-CON-02: Event Ordering [Atómica | Continua | Automatizada]
-def fitness_event_ordering():
-    event_streams = get_event_streams(last_hours=1)
-    if not event_streams:
-        return True
-    ordered = sum(1 for s in event_streams if verify_ordering(s))
-    return (ordered / len(event_streams)) == 1.0
-```
+**FF-CON-02: Event Ordering** - Verifica que el 100% de los event streams mantienen orden correcto. Eventos de una misma entidad deben procesarse en secuencia.
 
 ### 4.12 Trazabilidad
 
@@ -362,34 +208,11 @@ def fitness_event_ordering():
 | **FF-TRZ-02** | Report Generation Success | 100% | Atómica | Activada (batch) | Automatizada |
 | **FF-TRZ-03** | Regulatory Compliance Audit | Sin hallazgos críticos | Holística | Activada (semestral) | Manual |
 
-```python
-# FF-TRZ-01: Transaction Chain Completeness [Holística | Activada | Automatizada]
-def fitness_transaction_chain():
-    """Se ejecuta diariamente"""
-    transactions = get_transactions(last_days=1)
-    if not transactions:
-        return True
-    complete_chains = sum(1 for t in transactions if has_complete_event_chain(t))
-    return (complete_chains / len(transactions)) == 1.0
+**FF-TRZ-01: Transaction Chain Completeness** - Se ejecuta diariamente. Verifica que el 100% de las transacciones tienen cadena de eventos completa (Created → Validated → Debited → Credited → Completed, o Failed si aplica).
 
-def has_complete_event_chain(transaction):
-    required_events = ['Created', 'Validated', 'Debited', 'Credited', 'Completed']
-    actual_events = get_events_for_transaction(transaction.id)
-    return all(e in actual_events for e in required_events) or 'Failed' in actual_events
+**FF-TRZ-02: Report Generation Success** - Se valida después de cada ejecución batch. El 100% de los reportes programados deben generarse exitosamente.
 
-# FF-TRZ-02: Report Generation Success [Atómica | Activada | Automatizada]
-def fitness_report_generation():
-    """Se valida después de cada ejecución de reporte batch"""
-    scheduled_reports = get_scheduled_reports(last_quarter=1)
-    if not scheduled_reports:
-        return True
-    successful = sum(1 for r in scheduled_reports if r.status == 'COMPLETED')
-    return (successful / len(scheduled_reports)) == 1.0
-
-# FF-TRZ-03: Regulatory Compliance Audit [Holística | Activada | Manual]
-# Auditoría realizada por Superintendencia Financiera cada semestre
-# Verifica cumplimiento de requisitos de trazabilidad y reportes
-```
+**FF-TRZ-03: Regulatory Compliance Audit** - Auditoría realizada por Superintendencia Financiera cada semestre. Verifica cumplimiento de requisitos de trazabilidad y reportes regulatorios.
 
 ### 4.13 Adaptabilidad
 
@@ -400,40 +223,13 @@ def fitness_report_generation():
 | **FF-ADP-03** | Plugin Isolation | 0 fallos propagados | Holística | Continua | Automatizada |
 | **FF-ADP-04** | Third-Party SDK Usability | < 2 semanas integración | Holística | Activada (nueva integración) | Manual |
 
-```python
-# FF-ADP-01: Plugin Deployment Time [Atómica | Activada | Automatizada]
-def fitness_plugin_deployment_time():
-    """Se mide en cada despliegue de plugin"""
-    deployments = get_plugin_deployments(last_days=30)
-    if not deployments:
-        return True
-    avg_time = mean([d.deployment_time_minutes for d in deployments])
-    return avg_time < 60  # menos de 1 hora
+**FF-ADP-01: Plugin Deployment Time** - Se mide en cada despliegue de plugin. El tiempo promedio de deploy debe ser menor a 1 hora (desde commit hasta producción).
 
-# FF-ADP-02: Plugin Hot-Reload Success [Atómica | Activada | Automatizada]
-def fitness_plugin_hotreload():
-    """Se valida en cada actualización de plugin"""
-    updates = get_plugin_updates(last_days=30)
-    if not updates:
-        return True
-    successful = sum(1 for u in updates if u.zero_downtime and u.health_check_passed)
-    return (successful / len(updates)) == 1.0
+**FF-ADP-02: Plugin Hot-Reload Success** - Se valida en cada actualización. El 100% de las actualizaciones de plugins deben completarse sin downtime y pasar health checks.
 
-# FF-ADP-03: Plugin Isolation [Holística | Continua | Automatizada]
-def fitness_plugin_isolation():
-    """Verifica continuamente que fallo de un plugin no afecta a otros"""
-    plugins = get_active_plugins()
-    for plugin in plugins:
-        if plugin.had_failure_last_24h:
-            other_plugins = [p for p in plugins if p.id != plugin.id]
-            if any(p.affected_by(plugin.failure_time) for p in other_plugins):
-                return False
-    return True
+**FF-ADP-03: Plugin Isolation** - Monitorea continuamente que el fallo de un plugin no afecte a otros. Cero fallos deben propagarse entre plugins.
 
-# FF-ADP-04: Third-Party SDK Usability [Holística | Activada | Manual]
-# Se mide cuando un tercero completa su primera integración
-# Incluye encuesta de satisfacción y tiempo real de integración
-```
+**FF-ADP-04: Third-Party SDK Usability** - Se mide cuando un tercero completa su primera integración. Incluye encuesta de satisfacción y tiempo real. El tiempo debe ser < 2 semanas.
 
 ### 4.14 Resumen de Clasificación
 
@@ -453,5 +249,261 @@ def fitness_plugin_isolation():
 | Trazabilidad | 1 | 2 | 0 | 3 | 2 | 1 |
 | Adaptabilidad | 2 | 2 | 1 | 3 | 3 | 1 |
 | **Total** | **18** | **18** | **14** | **22** | **31** | **5** |
+
+---
+
+### 4.15 Fitness Functions Arquitectónicas
+
+Las fitness functions de las secciones anteriores (4.1-4.14) miden **qué tan bien funciona** el sistema (rendimiento, disponibilidad, seguridad). Las fitness functions arquitectónicas validan que **la estructura del sistema se mantenga** conforme a los patrones seleccionados.
+
+**¿Por qué son necesarias?** Sin estas validaciones, el sistema puede degradarse arquitectónicamente sin que nadie lo detecte. Un desarrollador puede:
+- Hacer llamadas directas entre dominios (violando DOMA)
+- Agregar lógica de negocio que depende de infraestructura (violando Hexagonal)
+- Crear plugins que dependen de otros plugins (violando Microkernel)
+
+Las fitness functions arquitectónicas **detectan estas violaciones automáticamente** antes de que lleguen a producción.
+
+---
+
+#### 4.15.1 DOMA (Domain-Oriented Microservice Architecture)
+
+| ID | Función Fitness | Qué Valida | Umbral | Alcance | Cadencia | Automatización |
+|----|-----------------|------------|--------|---------|----------|----------------|
+| **FF-ARCH-DOMA-01** | Gateway Bypass Detection | Que las llamadas entre dominios siempre pasen por el Gateway del dominio destino, nunca directamente a servicios internos | 0 violaciones | Holística | Continua | Automatizada |
+| **FF-ARCH-DOMA-02** | Domain Data Ownership | Que ningún servicio acceda a la base de datos de otro dominio | 0 accesos cruzados | Atómica | Activada (PR) | Automatizada |
+| **FF-ARCH-DOMA-03** | Cross-Domain Async Communication | Que la comunicación entre dominios sea vía eventos Kafka, no llamadas HTTP síncronas | 100% vía eventos | Holística | Activada (PR) | Automatizada |
+
+**FF-ARCH-DOMA-01: Gateway Bypass Detection**
+
+- **Propósito:** El principio "No Bypass" de DOMA establece que servicios de un dominio no pueden llamar directamente a servicios internos de otro dominio. Deben pasar por el Gateway del dominio destino.
+- **Qué detecta:** Llamadas HTTP/gRPC donde el servicio origen pertenece al dominio A y el servicio destino es interno del dominio B (no es el gateway).
+- **Cómo se implementa:** Análisis de logs del service mesh (Istio/Linkerd). Cada request tiene headers que identifican servicio origen y destino.
+- **Ejemplo de violación:** El servicio `dispersion-batch-processor` llama directamente a `payments-transaction-service` en lugar de `payments-gateway`.
+
+**FF-ARCH-DOMA-02: Domain Data Ownership**
+
+- **Propósito:** Cada dominio es dueño de sus datos. El dominio Payments no puede hacer queries directos a la base de datos de Accounts.
+- **Qué detecta:** Conexiones a base de datos o referencias a repositorios de otro dominio en el código.
+- **Cómo se implementa:** Tests de arquitectura (ArchUnit en Java, dep-check en otros lenguajes) que validan que clases del paquete `payments.*` no importan clases del paquete `accounts.repository.*`.
+- **Ejemplo de violación:** `PaymentService` tiene un `@Autowired AccountRepository` para consultar saldos directamente.
+
+**FF-ARCH-DOMA-03: Cross-Domain Async Communication**
+
+- **Propósito:** Dominios críticos deben comunicarse mediante eventos, no llamadas síncronas, para desacoplamiento y resiliencia.
+- **Qué detecta:** Inyección de clientes HTTP hacia otros dominios donde debería usarse publicación de eventos.
+- **Cómo se implementa:** Tests de arquitectura que verifican que ciertos dominios (ej: Dispersión) no tienen dependencias de clientes REST hacia otros dominios (ej: Payments).
+- **Ejemplo de violación:** `DispersionService` inyecta `PaymentClient` y hace `paymentClient.createPayment()` en lugar de publicar evento `PayrollPaymentRequested`.
+
+---
+
+#### 4.15.2 Microkernel (Plugin Architecture)
+
+| ID | Función Fitness | Qué Valida | Umbral | Alcance | Cadencia | Automatización |
+|----|-----------------|------------|--------|---------|----------|----------------|
+| **FF-ARCH-MK-01** | Core Size Stability | Que el core se mantenga pequeño y no crezca al agregar plugins | < 15 MB, crecimiento ≤ 5% entre releases | Atómica | Activada (release) | Automatizada |
+| **FF-ARCH-MK-02** | Plugin Independence | Que ningún plugin dependa de otro plugin | 0 dependencias inter-plugin | Atómica | Activada (PR) | Automatizada |
+| **FF-ARCH-MK-03** | Contract Adherence | Que plugins implementen interfaces del core, no extiendan clases concretas | 100% vía interfaces | Atómica | Activada (PR) | Automatizada |
+| **FF-ARCH-MK-04** | No Direct External Integration | Que el core no contenga integraciones externas (SDKs de bancos, clientes HTTP) | 0 integraciones en core | Atómica | Activada (PR) | Automatizada |
+| **FF-ARCH-MK-05** | Plugin Registry Completeness | Que todos los plugins desplegados estén registrados con metadata completa | 100% registrados | Holística | Continua | Automatizada |
+
+**FF-ARCH-MK-01: Core Size Stability**
+
+- **Propósito:** El patrón Microkernel requiere un core mínimo que solo contenga: interfaces de plugin, registry, y lifecycle manager. La lógica específica debe estar en plugins.
+- **Qué detecta:** Crecimiento anormal del artifact del core que indica que se está agregando lógica que debería estar en un plugin.
+- **Cómo se implementa:** Tracking del tamaño del JAR/artifact del core en cada release. Alerta si crece más del 5%.
+- **Ejemplo de violación:** Un desarrollador agrega la lógica de validación de transferencias ACH directamente en el core en lugar de crear un plugin `ach-validation-plugin`.
+
+**FF-ARCH-MK-02: Plugin Independence**
+
+- **Propósito:** Los plugins deben ser unidades independientes. El plugin de Bancolombia no puede depender del plugin de Davivienda.
+- **Qué detecta:** Imports o dependencias entre paquetes de diferentes plugins.
+- **Cómo se implementa:** Tests de arquitectura que verifican que clases en `plugins.bancolombia.*` no importan clases de `plugins.davivienda.*`.
+- **Ejemplo de violación:** El plugin de Bancolombia reutiliza una clase utilitaria del plugin de Davivienda: `import com.empresax.plugins.davivienda.utils.AccountValidator`.
+
+**FF-ARCH-MK-03: Contract Adherence**
+
+- **Propósito:** Los plugins deben acoplarse al core mediante interfaces (contratos), no mediante herencia de clases concretas. Esto permite evolucionar el core sin romper plugins.
+- **Qué detecta:** Plugins que extienden clases concretas del core en lugar de implementar interfaces.
+- **Cómo se implementa:** Análisis de herencia de clases en plugins. Verificar que implementan `PluginContract`, `PaymentProvider`, etc., no que extienden `AbstractPlugin`.
+- **Ejemplo de violación:** `class BancolombiaPlugin extends AbstractCorePlugin` en lugar de `class BancolombiaPlugin implements PluginContract`.
+
+**FF-ARCH-MK-04: No Direct External Integration**
+
+- **Propósito:** El core debe ser agnóstico de proveedores externos. Las integraciones con bancos, PSE, DRUO, etc., deben estar encapsuladas en plugins.
+- **Qué detecta:** Presencia de clientes HTTP, SDKs de terceros, o configuraciones de endpoints externos en el módulo core.
+- **Cómo se implementa:** Búsqueda de patrones prohibidos en el código del core: `HttpClient`, `RestTemplate`, `@FeignClient`, imports de SDKs de bancos.
+- **Ejemplo de violación:** El core contiene `BancolombiaHttpClient` para hacer llamadas al API del banco.
+
+**FF-ARCH-MK-05: Plugin Registry Completeness**
+
+- **Propósito:** El Plugin Registry debe ser la fuente de verdad de todos los plugins activos, su versión, estado de salud, y metadata.
+- **Qué detecta:** Plugins desplegados que no están registrados, o plugins registrados con metadata incompleta.
+- **Cómo se implementa:** Comparación entre plugins running en Kubernetes y entries en el Registry. Validación de campos requeridos (versión, owner, health endpoint).
+- **Ejemplo de violación:** Se desplegó `plugin-nequi-v2.0` pero el Registry solo conoce `plugin-nequi-v1.5`.
+
+---
+
+#### 4.15.3 Hexagonal (Ports & Adapters)
+
+| ID | Función Fitness | Qué Valida | Umbral | Alcance | Cadencia | Automatización |
+|----|-----------------|------------|--------|---------|----------|----------------|
+| **FF-ARCH-HEX-01** | Domain Purity | Que el domain layer no tenga dependencias de infraestructura (frameworks, BD, messaging) | 0 dependencias prohibidas | Atómica | Activada (PR) | Automatizada |
+| **FF-ARCH-HEX-02** | Port Implementation | Que cada puerto (interface) tenga al menos un adaptador que lo implemente | 100% ports implementados | Atómica | Activada (PR) | Automatizada |
+| **FF-ARCH-HEX-03** | Adapter Interchangeability | Que el código de aplicación use puertos (interfaces), no adaptadores (implementaciones) directamente | 0 referencias directas a adapters | Atómica | Activada (PR) | Automatizada |
+
+**FF-ARCH-HEX-01: Domain Purity**
+
+- **Propósito:** El domain layer debe contener solo lógica de negocio pura. No debe saber si los datos vienen de PostgreSQL, MongoDB, o un archivo. No debe saber si se comunica vía REST, gRPC, o eventos.
+- **Qué detecta:** Imports de frameworks (Spring, Hibernate), anotaciones de persistencia (@Entity, @Column), clientes de mensajería (KafkaTemplate).
+- **Cómo se implementa:** Tests de arquitectura que validan que clases en `domain.*` solo importan de `domain.*`, `java.*`, y librerías de utilidad pura.
+- **Ejemplo de violación:** La entidad `Transaction` en el domain tiene `@Entity` y `@Column` de JPA.
+
+**FF-ARCH-HEX-02: Port Implementation**
+
+- **Propósito:** Los puertos definen contratos que el dominio necesita. Cada puerto debe tener al menos un adaptador que lo implemente, o el sistema no funcionará.
+- **Qué detecta:** Interfaces en el paquete `ports` que no tienen ninguna clase que las implemente.
+- **Cómo se implementa:** Análisis de reflection o AST para encontrar todas las interfaces marcadas como puertos y verificar que tienen implementaciones.
+- **Ejemplo de violación:** Se define `interface NotificationPort` pero nadie implementa `class EmailNotificationAdapter implements NotificationPort`.
+
+**FF-ARCH-HEX-03: Adapter Interchangeability**
+
+- **Propósito:** Si el código de aplicación (use cases) referencia adaptadores directamente, no se pueden intercambiar. El código debe depender solo de los puertos.
+- **Qué detecta:** Clases en `application.*` que importan clases de `adapters.*` en lugar de interfaces de `ports.*`.
+- **Cómo se implementa:** Tests de arquitectura que validan que el paquete `application` no tiene dependencias hacia el paquete `adapters`.
+- **Ejemplo de violación:** `TransferUseCase` inyecta `PostgresAccountRepository` directamente en lugar de `AccountRepository` (el puerto).
+
+---
+
+#### 4.15.4 CQRS (Command Query Responsibility Segregation)
+
+| ID | Función Fitness | Qué Valida | Umbral | Alcance | Cadencia | Automatización |
+|----|-----------------|------------|--------|---------|----------|----------------|
+| **FF-ARCH-CQRS-01** | Command-Query Separation | Que los commands no retornen datos de negocio, solo confirmación | 0 commands retornando DTOs | Atómica | Activada (PR) | Automatizada |
+| **FF-ARCH-CQRS-02** | Projection from Events | Que las proyecciones (read models) se construyan procesando eventos, no escribiendo directamente | 100% projections desde eventos | Atómica | Activada (PR) | Automatizada |
+| **FF-ARCH-CQRS-03** | Event Sourcing Completeness | Que el estado actual pueda reconstruirse 100% desde los eventos | 0 discrepancias | Holística | Activada (diario) | Automatizada |
+
+**FF-ARCH-CQRS-01: Command-Query Separation**
+
+- **Propósito:** En CQRS, los commands modifican estado pero no retornan datos. Las queries leen datos pero no modifican estado. Si un command retorna datos, se está violando el principio.
+- **Qué detecta:** Command handlers cuyo tipo de retorno es un DTO de negocio (`TransactionDTO`, `AccountResponse`) en lugar de `void`, `CommandResult`, o solo el ID.
+- **Cómo se implementa:** Análisis de firmas de métodos en clases anotadas con `@CommandHandler`. El tipo de retorno debe estar en una lista permitida.
+- **Ejemplo de violación:** `CreateTransferCommand` retorna `TransferDTO` con todos los detalles de la transferencia. Debería retornar solo `TransferId` y el cliente hace una query separada si necesita los detalles.
+
+**FF-ARCH-CQRS-02: Projection from Events**
+
+- **Propósito:** Las proyecciones (read models optimizados para queries) deben construirse procesando eventos del event store, no mediante escrituras directas a la base de datos de lectura.
+- **Qué detecta:** Métodos en clases de proyección que escriben a la BD sin recibir un evento como parámetro.
+- **Cómo se implementa:** Análisis de métodos en clases `@Projection`. Cada método que modifica el read model debe recibir un parámetro de tipo `*Event`.
+- **Ejemplo de violación:** `AccountBalanceProjection.updateBalance(accountId, newBalance)` escribe directamente. Debería ser `AccountBalanceProjection.on(TransactionCompletedEvent event)`.
+
+**FF-ARCH-CQRS-03: Event Sourcing Completeness**
+
+- **Propósito:** Si usamos Event Sourcing, el estado actual de cualquier agregado debe poder reconstruirse 100% reproduciendo sus eventos. Si no coincide, hay un bug.
+- **Qué detecta:** Discrepancias entre el estado actual almacenado y el estado reconstruido desde eventos.
+- **Cómo se implementa:** Job batch nocturno que toma una muestra de aggregates, reconstruye su estado desde eventos, y compara con el estado actual en BD.
+- **Ejemplo de violación:** Una cuenta tiene saldo actual de $1,000,000 en BD, pero al reproducir sus eventos (depósitos - retiros) el saldo calculado es $950,000. Indica que hubo una modificación directa que no generó evento.
+
+---
+
+#### 4.15.5 Event-Driven Architecture
+
+| ID | Función Fitness | Qué Valida | Umbral | Alcance | Cadencia | Automatización |
+|----|-----------------|------------|--------|---------|----------|----------------|
+| **FF-ARCH-EDA-01** | Schema Compatibility | Que los cambios de schema de eventos sean backward compatible | 100% compatible | Atómica | Activada (PR/deploy) | Automatizada |
+| **FF-ARCH-EDA-02** | Event Immutability | Que los eventos publicados nunca se modifiquen | 0 eventos alterados | Atómica | Continua | Automatizada |
+| **FF-ARCH-EDA-03** | Event Ordering Guarantee | Que eventos de una misma entidad se procesen en orden | 100% ordenados por partition key | Holística | Continua | Automatizada |
+
+**FF-ARCH-EDA-01: Schema Compatibility**
+
+- **Propósito:** Cuando evoluciona el schema de un evento, los consumidores existentes deben poder seguir procesándolo. Los cambios deben ser backward compatible.
+- **Qué detecta:** Schemas nuevos que romperían consumidores existentes (campos requeridos nuevos, campos eliminados, cambios de tipo).
+- **Cómo se implementa:** Integración con Schema Registry de Kafka. Antes de deploy, se valida que el nuevo schema sea compatible con el nivel configurado (BACKWARD, FORWARD, FULL).
+- **Ejemplo de violación:** El evento `TransactionCompleted` agrega un campo `newRequiredField` como requerido. Consumidores que no conocen ese campo fallarán al deserializar.
+
+**FF-ARCH-EDA-02: Event Immutability**
+
+- **Propósito:** Los eventos representan hechos que ya ocurrieron. Un hecho no puede cambiar. Si se modifica un evento después de publicado, se rompe la integridad del sistema.
+- **Qué detecta:** Eventos cuyo contenido ha cambiado después de ser publicados (hash diferente al original).
+- **Cómo se implementa:** Al publicar cada evento, se calcula y almacena un hash de su contenido. Periódicamente se verifica que el hash actual coincida.
+- **Ejemplo de violación:** Un proceso "corrigió" el monto de un evento `PaymentProcessed` de $100 a $110 directamente en Kafka. Esto es inaceptable; debería publicarse un evento de corrección.
+
+**FF-ARCH-EDA-03: Event Ordering Guarantee**
+
+- **Propósito:** Eventos de una misma entidad (ej: misma cuenta) deben procesarse en orden. Si se procesan fuera de orden, el estado puede corromperse.
+- **Qué detecta:** Eventos con el mismo partition key procesados fuera de orden por los consumidores.
+- **Cómo se implementa:** Métricas de Kafka consumer lag y detección de out-of-order processing. Los eventos incluyen sequence number para detectar gaps.
+- **Ejemplo de violación:** Para la cuenta 12345, el evento `Credited(+100)` se procesó antes que `Debited(-50)` aunque `Debited` ocurrió primero. El saldo intermedio fue incorrecto.
+
+---
+
+#### 4.15.6 Serverless Architecture
+
+| ID | Función Fitness | Qué Valida | Umbral | Alcance | Cadencia | Automatización |
+|----|-----------------|------------|--------|---------|----------|----------------|
+| **FF-ARCH-SRV-01** | Function Statelessness | Que las funciones Lambda no almacenen estado local persistente | 0 estado local | Atómica | Activada (PR) | Automatizada |
+| **FF-ARCH-SRV-02** | Idempotency Implementation | Que funciones críticas (pagos) implementen idempotencia | 100% funciones críticas | Atómica | Activada (PR) | Automatizada |
+| **FF-ARCH-SRV-03** | Cold Start Performance | Que el cold start no degrade la experiencia de usuario | P95 < 3 segundos | Atómica | Continua | Automatizada |
+
+**FF-ARCH-SRV-01: Function Statelessness**
+
+- **Propósito:** Las funciones Lambda pueden ser terminadas y recreadas en cualquier momento. Si almacenan estado local, ese estado se pierde.
+- **Qué detecta:** Código que almacena estado en variables estáticas, archivos locales persistentes, o caches en memoria que sobreviven entre invocaciones.
+- **Cómo se implementa:** Análisis estático del código buscando patrones problemáticos: `static Map`, `static List`, escritura a `/tmp` de archivos no temporales.
+- **Ejemplo de violación:** Una Lambda mantiene un `static Map<String, UserSession> sessionCache` que se pierde cuando AWS recicla la instancia.
+
+**FF-ARCH-SRV-02: Idempotency Implementation**
+
+- **Propósito:** AWS Lambda reintenta automáticamente invocaciones fallidas. Si una Lambda procesa pagos y no es idempotente, un reintento puede causar pago duplicado.
+- **Qué detecta:** Funciones Lambda taggeadas como críticas (payment, dispersion, financial) que no implementan mecanismo de idempotencia.
+- **Cómo se implementa:** Verificar que funciones críticas usan `aws-lambda-powertools` con idempotency habilitado, o implementan deduplicación manual con DynamoDB.
+- **Ejemplo de violación:** La Lambda `process-payroll-payment` procesa un pago de nómina, tiene timeout, AWS reintenta, y se ejecuta el pago dos veces porque no verifica si ya se procesó.
+
+**FF-ARCH-SRV-03: Cold Start Performance**
+
+- **Propósito:** Cuando una Lambda se invoca después de estar inactiva, tiene un "cold start" donde se inicializa el runtime. Si es muy largo, afecta la experiencia del usuario.
+- **Qué detecta:** Funciones Lambda cuyo P95 de cold start excede el umbral aceptable.
+- **Cómo se implementa:** Métricas de CloudWatch para `InitDuration`. Alerta si P95 > 3 segundos.
+- **Ejemplo de violación:** La Lambda `validate-transaction` tiene cold start de 8 segundos porque carga demasiadas dependencias. El usuario espera 8 segundos la primera vez que valida una transacción.
+
+---
+
+#### 4.15.7 Tabla de Trazabilidad: Patrón → Fitness Function → Herramienta
+
+| Patrón | ID | Característica Validada | Fase | Herramienta Sugerida |
+|--------|-----|------------------------|------|---------------------|
+| **DOMA** | FF-ARCH-DOMA-01 | Gateway único, no bypass | Runtime | Service Mesh logs + Prometheus |
+| | FF-ARCH-DOMA-02 | Data ownership por dominio | Build | ArchUnit / deptry |
+| | FF-ARCH-DOMA-03 | Comunicación async entre dominios | Build | ArchUnit / custom linter |
+| **Microkernel** | FF-ARCH-MK-01 | Core mínimo y estable | Release | CI/CD artifact analysis |
+| | FF-ARCH-MK-02 | Plugins independientes | Build | ArchUnit / dependency graph |
+| | FF-ARCH-MK-03 | Contratos vía interfaces | Build | ArchUnit / reflection tests |
+| | FF-ARCH-MK-04 | Sin integraciones en core | Build | grep / custom linter |
+| | FF-ARCH-MK-05 | Registry completo | Runtime | Health checks + reconciliation |
+| **Hexagonal** | FF-ARCH-HEX-01 | Domain sin infraestructura | Build | ArchUnit / import analysis |
+| | FF-ARCH-HEX-02 | Todos los ports implementados | Build | Reflection analysis |
+| | FF-ARCH-HEX-03 | App usa ports, no adapters | Build | ArchUnit / dependency rules |
+| **CQRS** | FF-ARCH-CQRS-01 | Commands no retornan datos | Build | AST analysis / ArchUnit |
+| | FF-ARCH-CQRS-02 | Projections desde eventos | Build | Code review rules / linter |
+| | FF-ARCH-CQRS-03 | Estado = replay de eventos | Runtime | Batch reconciliation job |
+| **Event-Driven** | FF-ARCH-EDA-01 | Schemas backward compatible | Deploy | Confluent Schema Registry |
+| | FF-ARCH-EDA-02 | Eventos inmutables | Runtime | Hash verification job |
+| | FF-ARCH-EDA-03 | Orden de eventos asegurado | Runtime | Kafka consumer metrics |
+| **Serverless** | FF-ARCH-SRV-01 | Funciones stateless | Build | Static analysis / ESLint rules |
+| | FF-ARCH-SRV-02 | Funciones idempotentes | Build | Dependency check / code review |
+| | FF-ARCH-SRV-03 | Cold start aceptable | Runtime | CloudWatch metrics |
+
+---
+
+#### 4.15.8 Resumen de Fitness Functions Arquitectónicas
+
+| Patrón | Total | Atómicas | Holísticas | Continuas | Activadas | Automatizadas |
+|--------|-------|----------|------------|-----------|-----------|---------------|
+| DOMA | 3 | 1 | 2 | 1 | 2 | 3 |
+| Microkernel | 5 | 4 | 1 | 1 | 4 | 5 |
+| Hexagonal | 3 | 3 | 0 | 0 | 3 | 3 |
+| CQRS | 3 | 2 | 1 | 0 | 3 | 3 |
+| Event-Driven | 3 | 2 | 1 | 2 | 1 | 3 |
+| Serverless | 3 | 3 | 0 | 1 | 2 | 3 |
+| **Total Arquitectónicas** | **20** | **15** | **5** | **5** | **15** | **20** |
 
 ---

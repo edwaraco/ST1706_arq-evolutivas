@@ -1,6 +1,6 @@
 ### 3.7 Event-Driven Architecture (EDA)
 
-La **Event-Driven Architecture** se utiliza para la comunicación asíncrona entre dominios, garantizando desacoplamiento temporal y resiliencia.
+La **Event-Driven Architecture** se utiliza para la comunicación asíncrona entre dominios, facilitando el desacoplamiento temporal y la resiliencia.
 
 #### Tipos de Eventos en el Sistema
 

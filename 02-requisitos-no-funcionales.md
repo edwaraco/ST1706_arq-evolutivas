@@ -432,4 +432,207 @@ Los requisitos no funcionales se especifican usando **Escenarios de Atributos de
 - Plugin sandbox con aislamiento de recursos
 - SDK con generación de código desde OpenAPI
 
+### 2.14 Modificabilidad
+
+#### Escenario QAS-MOD-01: Agregar nuevo banco filial
+
+| Elemento | Descripción |
+|----------|-------------|
+| **Fuente** | Equipo de desarrollo |
+| **Estímulo** | Requerimiento de integrar nuevo banco (ej: Banco de Bogotá) |
+| **Artefacto** | Plugin Engine, adaptadores de banco |
+| **Entorno** | Sistema en producción con 4 bancos existentes |
+| **Respuesta** | Nuevo banco integrado sin modificar servicios core |
+| **Medida** | Tiempo de integración < 2 semanas, 0 cambios en core services |
+
+#### Escenario QAS-MOD-02: Cambiar proveedor de base de datos
+
+| Elemento | Descripción |
+|----------|-------------|
+| **Fuente** | Decisión de arquitectura |
+| **Estímulo** | Migración de PostgreSQL a CockroachDB por escalabilidad global |
+| **Artefacto** | Adaptadores de persistencia (Hexagonal) |
+| **Entorno** | Sistema en producción |
+| **Respuesta** | Migración sin cambiar lógica de negocio |
+| **Medida** | 0 cambios en domain layer, solo reemplazo de adaptador |
+
+#### Escenario QAS-MOD-03: Evolución de reglas de negocio
+
+| Elemento | Descripción |
+|----------|-------------|
+| **Fuente** | Regulador (nueva normativa) |
+| **Estímulo** | Cambio en límites de transferencia por tipo de cuenta |
+| **Artefacto** | Domain Services, reglas de negocio |
+| **Entorno** | Sistema en producción |
+| **Respuesta** | Reglas actualizadas sin afectar integraciones ni infraestructura |
+| **Medida** | Cambio aislado en domain layer, deploy en < 1 día |
+
+**Tácticas arquitectónicas:**
+- Hexagonal Architecture (Ports & Adapters) para aislar dominio
+- Microkernel para extensibilidad via plugins
+- Contratos estables entre capas (interfaces)
+- Feature flags para activación gradual
+
+### 2.15 Testabilidad
+
+#### Escenario QAS-TEST-01: Probar lógica de negocio sin infraestructura
+
+| Elemento | Descripción |
+|----------|-------------|
+| **Fuente** | Desarrollador escribiendo tests unitarios |
+| **Estímulo** | Validar reglas de transferencia entre cuentas |
+| **Artefacto** | Domain layer (Transaction, Account entities) |
+| **Entorno** | Desarrollo, CI/CD pipeline |
+| **Respuesta** | Tests ejecutan sin BD, sin Kafka, sin servicios externos |
+| **Medida** | 100% domain testeable con mocks, ejecución < 1 segundo |
+
+#### Escenario QAS-TEST-02: Probar integración con banco en aislamiento
+
+| Elemento | Descripción |
+|----------|-------------|
+| **Fuente** | Desarrollador de plugin |
+| **Estímulo** | Validar plugin de Bancolombia sin conectar al banco real |
+| **Artefacto** | Plugin de banco, contract tests |
+| **Entorno** | Desarrollo, sandbox |
+| **Respuesta** | Plugin testeable con stubs que simulan respuestas del banco |
+| **Medida** | Cobertura ≥ 80% del plugin, 0 dependencias de servicios reales |
+
+#### Escenario QAS-TEST-03: Validar flujo completo end-to-end
+
+| Elemento | Descripción |
+|----------|-------------|
+| **Fuente** | Pipeline de CI/CD |
+| **Estímulo** | PR listo para merge a main |
+| **Artefacto** | Sistema completo en ambiente de staging |
+| **Entorno** | Pre-producción con datos sintéticos |
+| **Respuesta** | Suite de tests E2E ejecuta y valida flujos críticos |
+| **Medida** | Tests E2E completos en < 10 minutos, 0 flaky tests |
+
+**Tácticas arquitectónicas:**
+- Hexagonal: domain sin dependencias de infraestructura (mockeable)
+- Dependency Injection para intercambiar implementaciones
+- Contract Testing (Pact) para integraciones
+- Testcontainers para tests de integración con BD real
+
+---
+
+### 2.16 Marco Regulatorio Colombiano
+
+El sistema debe cumplir con el marco regulatorio de la Superintendencia Financiera de Colombia (SFC). A continuación se detallan las principales normativas aplicables:
+
+#### Circulares y Normativas Clave
+
+| Normativa | Descripción | Impacto en la Arquitectura |
+|-----------|-------------|---------------------------|
+| **Circular Básica Jurídica (C.E. 029/2014)** | Recopila y actualiza instrucciones legales para entidades vigiladas, implementando estándares internacionales de la OCDE | Requiere logs de auditoría inmutables, segregación de funciones, gobierno corporativo |
+| **Circular Externa 007/2018** | Requisitos mínimos para gestión de riesgo de ciberseguridad en entidades financieras | MFA obligatorio, cifrado TLS 1.2+, gestión de vulnerabilidades, SIEM, SOC |
+| **SARLAFT (Circular Externa 055/2016)** | Sistema de Administración del Riesgo de Lavado de Activos y Financiación del Terrorismo | Monitoreo de transacciones inusuales, reportes ROS a UIAF, validación de listas restrictivas |
+| **Circular Externa 042/2012** | Requisitos mínimos de seguridad y calidad para canales electrónicos (incluyendo banca móvil) | Autenticación fuerte, cifrado de información confidencial, notificaciones de transacciones |
+| **CENIT (ACH Colombia)** | Sistema de Compensación Electrónica Nacional Interbancaria operado por Banco de la República | Integración con códigos de compensación bancaria, procesamiento de transferencias interbancarias |
+
+#### Reportes Regulatorios Obligatorios
+
+| Reporte | Frecuencia | Formato | Destino | Fundamento Legal |
+|---------|------------|---------|---------|------------------|
+| Reporte de Operaciones Sospechosas (ROS) | Inmediato (< 24h) | XML vía SIREL | UIAF | Circular 055/2016 (SARLAFT) |
+| Ausencia de ROS (AROS) | Trimestral | XML vía SIREL | UIAF | Reglamentación UIAF |
+| Reporte de Disponibilidad de Canales | Mensual | Excel/CSV | SFC | Circular 007/2018 |
+| Informe de Incidentes de Ciberseguridad | Inmediato | Plataforma SFC | SFC | Circular 007/2018 |
+| Informes de Gestión de Riesgos | Semestral | PDF + Anexos | SFC | Circular Básica Jurídica |
+
+#### Implicaciones Arquitectónicas
+
+1. **Event Sourcing obligatorio**: Los eventos inmutables satisfacen el requisito de trazabilidad completa exigido por la Circular 029/2014 para auditoría y gobierno corporativo.
+
+2. **Dominio Jurídico/Compliance**: El dominio transversal de Jurídico consume eventos de todos los dominios para:
+   - Detectar operaciones inusuales (SARLAFT - Circular 055/2016)
+   - Generar reportes en formato XML para UIAF vía plataforma SIREL
+   - Mantener retención de datos por 10 años (requisito legal colombiano)
+   - Validación contra listas restrictivas (OFAC, ONU, listas locales)
+
+3. **Monitoreo de Fraude (SARLAFT)**: El dominio Antifraude implementa reglas basadas en:
+   - Umbrales de montos según Circular 055/2016
+   - Identificación de beneficiarios reales (Beneficial Owner)
+   - Clasificación de PEPs (Personas Expuestas Políticamente)
+   - Patrones de comportamiento inusual
+
+4. **Gestión de Ciberseguridad (Circular 007/2018)**:
+   - **Prevención**: Controles de seguridad de información, políticas y procedimientos
+   - **Protección y Detección**: SIEM para eventos de ciberseguridad, SOC
+   - **Respuesta y Comunicación**: Notificación a clientes sobre incidentes
+   - **Recuperación y Aprendizaje**: Planes de resiliencia, continuidad del negocio
+
+5. **Cifrado y Seguridad**:
+   - TLS 1.3 en tránsito (supera requisito mínimo de TLS 1.2 de Circular 007/2018)
+   - AES-256 en reposo
+   - Tokenización de datos sensibles (PCI-DSS + Circular 042/2012)
+   - MFA obligatorio (Circular 007/2018 + Circular 042/2012)
+
+6. **Integración CENIT**: Adaptador específico para Sistema de Compensación Electrónica Nacional Interbancaria:
+   - Códigos de compensación bancaria estandarizados
+   - Procesamiento de transferencias ACH según reglamentación Banco de la República
+   - Ventanas de compensación definidas por CENIT
+
+#### Escenarios QAS Regulatorios
+
+##### Escenario QAS-REG-01: Reporte de Operación Sospechosa (ROS)
+
+| Elemento | Descripción |
+|----------|-------------|
+| **Fuente** | Antifraude Service (detección automática SARLAFT) |
+| **Estímulo** | Transacción supera umbral de monitoreo o muestra patrón inusual |
+| **Artefacto** | Compliance Service, UIAF Integration (SIREL) |
+| **Entorno** | Producción, detección en tiempo real |
+| **Respuesta** | ROS generado en formato XML y enviado a UIAF vía plataforma SIREL |
+| **Medida** | 100% de operaciones sospechosas reportadas en < 24 horas según Circular 055/2016 |
+
+##### Escenario QAS-REG-02: Notificación de Incidente de Ciberseguridad
+
+| Elemento | Descripción |
+|----------|-------------|
+| **Fuente** | SIEM / SOC (sistema de monitoreo) |
+| **Estímulo** | Detección de incidente de ciberseguridad que afecta confidencialidad o integridad |
+| **Artefacto** | Security Service, SFC Integration |
+| **Entorno** | Producción, incidente activo |
+| **Respuesta** | Notificación inmediata a SFC y a consumidores financieros afectados |
+| **Medida** | Reporte a SFC en < 2 horas, notificación a clientes en < 24 horas según Circular 007/2018 |
+
+##### Escenario QAS-REG-03: Procesamiento vía CENIT
+
+| Elemento | Descripción |
+|----------|-------------|
+| **Fuente** | Usuario solicitando transferencia interbancaria |
+| **Estímulo** | Transferencia entre bancos participantes de CENIT |
+| **Artefacto** | ACH Service, CENIT Adapter |
+| **Entorno** | Producción, horario de operación CENIT |
+| **Respuesta** | Transacción procesada usando códigos de compensación estándar |
+| **Medida** | Confirmación de compensación en ventanas definidas por Banco de la República |
+
+**Tácticas arquitectónicas:**
+- Dominio Jurídico/Compliance como consumidor pasivo de eventos de todos los dominios
+- Funciones Lambda serverless para generación de reportes batch regulatorios
+- Integración con SIREL (UIAF) mediante API para envío de ROS en formato XML
+- S3 bucket con retención de 10 años y políticas WORM para cumplimiento legal
+- SNS para notificaciones de eventos críticos (ROS, incidentes de ciberseguridad)
+- SIEM centralizado con Elasticsearch para cumplimiento de Circular 007/2018
+- Adaptador CENIT para integración con sistema ACH del Banco de la República
+
+> **Nota**: Las circulares se actualizan periódicamente. Este documento refleja el estado regulatorio a febrero 2026. Se recomienda validar con el área de Cumplimiento de la organización y consultar las fuentes oficiales de la [Superintendencia Financiera de Colombia](https://www.superfinanciera.gov.co/), [UIAF](https://www.uiaf.gov.co/) y [Banco de la República](https://www.banrep.gov.co/).
+
+#### Referencias Regulatorias
+
+**Superintendencia Financiera de Colombia:**
+- [Circular Básica Jurídica C.E. 029/2014](https://www.superfinanciera.gov.co/publicaciones/10083443/normativanormativa-generalcircular-basica-juridica-ce-10083443/)
+- [Circular Externa 007/2018 - Ciberseguridad](https://www.fundacionmicrofinanzasbbva.org/revistaprogreso/wp-content/uploads/2018/05/Col-CE-007-ciberseguridad.pdf)
+- [Circular Externa 042/2012 - Canales Electrónicos](https://normativa.colpensiones.gov.co/colpens/docs/circular_superfinanciera_0042_2012.htm)
+
+**UIAF (Unidad de Información y Análisis Financiero):**
+- [SARLAFT - Circular Externa 055/2016](https://www.uiaf.gov.co/sistema-nacional-ala-cft/ros-reporte-de-operacion-sospechosa)
+- [Reporte de Operaciones Sospechosas (ROS)](https://www.uiaf.gov.co/sites/default/files/inline-images/Anexo%201%20Reporte%20de%20Operaciones%20Sospechosas%20ROS.pdf)
+
+**Banco de la República:**
+- [Sistema CENIT (ACH Colombia)](https://www.banrep.gov.co/en/payment-systems/national-interbank-electronic-clearing-system-cenit)
+- [Reglamentación CENIT](https://www.banrep.gov.co/es/contenidos/reglamentacion-ach-cenit)
+- [Códigos de Compensación Bancaria](https://www.banrep.gov.co/es/sistemas-pago/cenit/codigos-compensacion)
+
 ---

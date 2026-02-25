@@ -22,7 +22,7 @@ graph TB
             direction LR
             PAY["PAYMENTS<br/>Transferencias, Pagos"]
             ACC["ACCOUNTS<br/>Cuentas, Billeteras"]
-            DISP["DISPERSION<br/>Nomina Masiva"]
+            DISP["DISPERSION<br/>Nómina Masiva"]
         end
         subgraph TRANSVERSAL["Dominios Transversales - Event Consumers"]
             direction LR

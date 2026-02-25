@@ -1,6 +1,6 @@
 ### 3.11 Arquitectura Hexagonal (Ports & Adapters)
 
-La **Arquitectura Hexagonal**, también conocida como **Ports & Adapters** (propuesta por Alistair Cockburn), se aplica como patrón estructural fundamental para garantizar el aislamiento del dominio de negocio y la flexibilidad en las integraciones.
+La **Arquitectura Hexagonal**, también conocida como **Ports & Adapters** (propuesta por Alistair Cockburn), se aplica como patrón estructural fundamental para asegurar el aislamiento del dominio de negocio y la flexibilidad en las integraciones.
 
 #### Problema que Resuelve
 

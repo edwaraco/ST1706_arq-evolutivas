@@ -152,5 +152,5 @@ sequenceDiagram
 | **Auto-scaling** | Maneja picos de 30K transacciones automáticamente |
 | **Pago por uso** | Solo se cobra por milisegundos de ejecución |
 | **Sin gestión de infraestructura** | Equipo enfocado en lógica de negocio |
-| **Retry automático** | SQS + DLQ garantizan procesamiento completo |
+| **Retry automático** | SQS + DLQ facilitan procesamiento completo |
 | **Paralelismo masivo** | 50+ funciones concurrentes para nómina |

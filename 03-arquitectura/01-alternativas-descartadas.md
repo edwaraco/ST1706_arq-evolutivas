@@ -44,7 +44,7 @@ Una arquitectura de **microservicios REST síncronos** sin CQRS ni Event Sourcin
 | **Lecturas vs Escrituras** | Mismo modelo para ambas | Modelos optimizados para cada caso | Reportes y consultas tienen patrones muy diferentes |
 | **Complejidad** | Menor complejidad inicial | Mayor complejidad (event store, projections) | Microservicios puros son más simples |
 
-**Conclusión**: La **regulación de la Superintendencia Financiera** exige trazabilidad completa y reportes históricos que solo Event Sourcing puede garantizar de forma nativa. La complejidad adicional está justificada por los requisitos regulatorios.
+**Conclusión**: La **regulación de la Superintendencia Financiera** exige trazabilidad completa y reportes históricos que solo Event Sourcing puede proveer de forma nativa. La complejidad adicional está justificada por los requisitos regulatorios.
 
 #### 3.4.4 ¿Por qué NO Serverless-First (Full Serverless)?
 
@@ -52,7 +52,7 @@ Una arquitectura **100% serverless** con AWS Lambda para toda la lógica de nego
 
 | Aspecto | Full Serverless | Nuestra Arquitectura Híbrida | Veredicto |
 |---------|----------------|------------------------------|-----------|
-| **Cold starts** | Latencia impredecible (100ms-3s) | Servicios always-on para paths críticos | < 2s P95 no garantizable con cold starts |
+| **Cold starts** | Latencia impredecible (100ms-3s) | Servicios always-on para paths críticos | < 2s P95 difícil de asegurar con cold starts |
 | **Conexiones DB** | Cada Lambda abre conexión (pool exhaustion) | Connection pooling en servicios | 25M usuarios generarían miles de conexiones |
 | **Ejecución larga** | Límite 15 min en Lambda | Sin límite en containers | Reconciliación puede tomar > 15 min |
 | **State** | Stateless (state en DynamoDB/S3) | Stateful donde necesario (Redis, Event Store) | Event Sourcing requiere state management sofisticado |
