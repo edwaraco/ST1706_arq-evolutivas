@@ -1,8 +1,15 @@
-## 4. Funciones Fitness
+## 4. Funciones fitness
 
-Las funciones fitness son métricas que validan que la arquitectura mantiene sus características deseadas a lo largo del tiempo.
+Las funciones fitness son **mecanismos de validación** que verifican que el sistema respeta los contratos de arquitectura y los requisitos no funcionales definidos.
 
-### 4.0 Clasificación de Funciones Fitness
+En otras palabras: son las pruebas automatizadas que responden a la pregunta *"¿estamos cumpliendo lo que prometimos?"*
+
+**Características clave:**
+- **Objetivas y medibles** — No son opiniones; son métricas concretas (latencia < 200ms, cobertura > 80%)
+- **Automatizadas** — Se ejecutan en el pipeline de CI/CD, no al final del proyecto
+- **Guardianes contra degradación** — Evitan que cambios incrementales erosionen las cualidades del sistema sin que nadie lo note
+
+### 4.0 Clasificación de funciones fitness
 
 Las funciones fitness se clasifican según tres dimensiones:
 
@@ -42,9 +49,9 @@ graph LR
     C2 --> AU2
 ```
 
-### 4.0.1 Dos Categorías de Fitness Functions
+### 4.0.1 Dos categorías de fitness functions
 
-Según "Building Evolutionary Architectures" (Ford, Parsons, Kua), las fitness functions se dividen en dos categorías **complementarias**:
+Según "Building Evolutionary Architectures" (Ford, Parsons, Kua), las funciones fitness se dividen en dos categorías **complementarias**:
 
 | Categoría | Qué protege | Pregunta que responde |
 |-----------|-------------|----------------------|

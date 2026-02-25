@@ -1,6 +1,6 @@
-## 3. Arquitectura Seleccionada
+## 3. Arquitectura seleccionada
 
-### 3.1 Estilo Arquitectónico: Arquitectura Híbrida Multi-Patrón
+### 3.1 Estilo arquitectónico: arquitectura híbrida multi-patrón
 
 Se propone una arquitectura híbrida que combina múltiples estilos arquitectónicos, cada uno aplicado al contexto donde aporta mayor valor:
 
@@ -13,7 +13,7 @@ Se propone una arquitectura híbrida que combina múltiples estilos arquitectón
 | **Hexagonal (Ports & Adapters)** | Aislamiento del dominio y flexibilidad en integraciones externas |
 | **Serverless** | Procesamiento batch y tareas programadas |
 
-### 3.2 Justificación de la Selección
+### 3.2 Justificación de la selección
 
 ```mermaid
 mindmap
@@ -49,9 +49,9 @@ mindmap
       Tareas programadas
 ```
 
-### 3.3 Razones para esta Arquitectura
+### 3.3 Razones para esta arquitectura
 
-| Característica del Problema | Solución Arquitectónica |
+| Característica del problema | Solución arquitectónica |
 |----------------------------|------------------------|
 | 25M usuarios con picos de carga | Microservicios permiten escalar servicios específicos |
 | Integraciones con terceros a demanda | EDA permite agregar consumidores sin modificar productores |

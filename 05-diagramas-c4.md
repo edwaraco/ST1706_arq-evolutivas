@@ -1,6 +1,6 @@
 ## 5. Diagramas C4
 
-### 5.1 Nivel 1: Diagrama de Contexto
+### 5.1 Nivel 1: diagrama de contexto
 
 ```mermaid
 C4Context
@@ -54,7 +54,7 @@ C4Context
  UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
 
-### 5.2 Nivel 2: Diagrama de Contenedores
+### 5.2 Nivel 2: diagrama de contenedores
 
 ```mermaid
 graph TB
@@ -177,7 +177,7 @@ graph TB
  style STEP_FN fill:#ff9900,stroke:#cc7a00,color:#fff
 ```
 
-### 5.3 Nivel 3: Diagrama de Componentes - Transaction Service
+### 5.3 Nivel 3: diagrama de componentes - Transaction Service
 
 ```mermaid
 graph TB
@@ -232,7 +232,7 @@ graph TB
  EVT_PUB --> KAFKA[["Kafka"]]
 ```
 
-### 5.4 Nivel 3: Diagrama de Componentes - Plugin Engine (Microkernel)
+### 5.4 Nivel 3: diagrama de componentes - Plugin Engine (Microkernel)
 
 ```mermaid
 graph TB
@@ -303,7 +303,7 @@ graph TB
  style REGISTRY fill:#3498db,stroke:#2980b9,color:#fff
 ```
 
-#### Componentes del Plugin Engine
+#### Componentes del plugin engine
 
 | Componente | Responsabilidad |
 |------------|-----------------|

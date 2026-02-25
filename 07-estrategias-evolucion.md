@@ -1,6 +1,6 @@
-## 7. Estrategias de Evolución
+## 7. Estrategias de evolución
 
-### 7.1 Principios de Arquitectura Evolutiva
+### 7.1 Principios de arquitectura evolutiva
 
 ```mermaid
 graph TD
@@ -36,7 +36,7 @@ graph TD
     PR4 --> R3
 ```
 
-### 7.2 Estrategia 1: Feature Flags y Canary Deployments
+### 7.2 Estrategia 1: feature flags y canary deployments
 
 **Objetivo:** Permitir la evolución gradual de funcionalidades sin riesgo de regresiones masivas.
 
@@ -68,7 +68,7 @@ graph LR
 - **Istio** para traffic splitting gradual
 - **Automated rollback** basado en métricas de error rate
 
-### 7.3 Estrategia 2: API Versioning y Consumer-Driven Contracts
+### 7.3 Estrategia 2: versionamiento de API y contratos dirigidos por el consumidor
 
 **Objetivo:** Evolucionar APIs sin romper consumidores existentes.
 
@@ -107,7 +107,7 @@ graph TB
 - **Deprecation headers** con fechas de sunset
 - **Período de soporte** mínimo de 6 meses para versiones antiguas
 
-### 7.4 Estrategia 3: Strangler Fig Pattern para Migraciones
+### 7.4 Estrategia 3: patrón strangler fig para migraciones
 
 **Objetivo:** Reemplazar componentes legacy de forma incremental.
 
@@ -141,7 +141,7 @@ graph TB
 - Reemplazo gradual de lógica de ACH
 - Evolución de pasarelas de pago
 
-### 7.5 Estrategia 4: Event-Driven Extensibility
+### 7.5 Estrategia 4: extensibilidad basada en eventos
 
 **Objetivo:** Agregar nuevas funcionalidades (terceros, integraciones) sin modificar el core.
 
@@ -174,7 +174,7 @@ graph LR
 - **Event Schema Registry** con Avro/Protobuf
 - **Self-service onboarding** para terceros via SDK
 
-### 7.6 Estrategia 5: Database Evolution con Expand-Contract
+### 7.6 Estrategia 5: evolución de base de datos con expand-contract
 
 **Objetivo:** Evolucionar esquemas de base de datos sin downtime.
 
@@ -205,7 +205,7 @@ graph TB
 - **Blue-green database** para cambios mayores
 - **Shadow tables** para validación
 
-### 7.7 Estrategia 6: Chaos Engineering
+### 7.7 Estrategia 6: ingeniería del caos
 
 **Objetivo:** Validar resiliencia y descubrir debilidades antes de producción.
 
@@ -245,7 +245,7 @@ graph TB
 - **Gremlin** para experimentos controlados
 - **Game Days** mensuales para validación
 
-### 7.8 Estrategia 7: Architectural Decision Records (ADR)
+### 7.8 Estrategia 7: registros de decisiones arquitectónicas (ADR)
 
 **Objetivo:** Documentar decisiones arquitectónicas para facilitar evolución informada.
 
@@ -275,7 +275,7 @@ Utilizaremos Apache Kafka (Amazon MSK) porque...
 - Review obligatorio de ADRs en cambios arquitectónicos
 - Template estandarizado
 
-### 7.9 Consideraciones de Viabilidad: Del Ideal al Mundo Real
+### 7.9 Consideraciones de viabilidad: del ideal al mundo real
 
 La arquitectura presentada en este documento representa el **estado objetivo** de un sistema maduro. Sin embargo, construir todo desde el día uno sería:
 
@@ -285,7 +285,7 @@ La arquitectura presentada en este documento representa el **estado objetivo** d
 
 **Principio arquitectónico:** Una arquitectura evolutiva permite partir simple y crecer según validación de mercado.
 
-#### 7.9.1 Fases de Implementación Recomendadas
+#### 7.9.1 Fases de implementación recomendadas
 
 ```mermaid
 graph TB
@@ -308,7 +308,7 @@ graph TB
     F1 --> F2 --> F3 --> F4
 ```
 
-#### 7.9.2 Detalle por Fase
+#### 7.9.2 Detalle por fase
 
 | Fase | Alcance Funcional | Patrones | RNF Priorizados | Fitness Functions |
 |------|-------------------|----------|-----------------|-------------------|
@@ -327,7 +327,7 @@ graph TB
 | **Dominio Jurídico** | Reportes manuales aceptables al inicio | Excel + proceso manual |
 | **20 FF Arquitectónicas** | Equipo pequeño, priorizar valor | 5-8 FF críticas (DOMA, Hexagonal básico) |
 
-#### 7.9.4 Criterios para Avanzar de Fase
+#### 7.9.4 Criterios para avanzar de fase
 
 | De → A | Trigger para avanzar |
 |--------|---------------------|
@@ -335,7 +335,7 @@ graph TB
 | Expansión → Extensibilidad | Demanda de terceros, >3 integraciones pendientes |
 | Extensibilidad → Compliance | Requerimiento regulatorio formal, >50K transacciones/día |
 
-#### 7.9.5 Justificación Arquitectónica
+#### 7.9.5 Justificación arquitectónica
 
 > *"La Fase 1 cubre el 80% del valor de negocio con el 30% de la complejidad arquitectónica. Las fases posteriores se activan cuando la demanda real lo justifica, no por especulación."*
 
@@ -343,7 +343,7 @@ Este enfoque es consistente con el principio de **Arquitectura Evolutiva**: el s
 
 ---
 
-### 7.10 Roadmap de Evolución
+### 7.10 Roadmap de evolución
 
 ```mermaid
 gantt

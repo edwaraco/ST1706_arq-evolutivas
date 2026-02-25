@@ -1,4 +1,4 @@
-## 6. Stack Tecnológico
+## 6. Stack tecnológico
 
 ### 6.1 Frontend
 
@@ -10,7 +10,7 @@
 | **UI Components** | Material UI / Ant Design | Componentes accesibles, diseño consistente |
 | **Testing** | Jest + React Testing Library + Cypress | Cobertura completa: unit, integration, e2e |
 
-### 6.2 Backend - Servicios
+### 6.2 Backend - servicios
 
 | Componente | Tecnología | Justificación |
 |------------|------------|---------------|
@@ -19,7 +19,7 @@
 | **Fraud Detection** | Python + scikit-learn/TensorFlow | Ecosistema ML, prototipado rápido |
 | **API Gateway** | Kong / AWS API Gateway | Rate limiting, autenticación, observabilidad |
 
-### 6.3 Mensajería y Eventos
+### 6.3 Mensajería y eventos
 
 | Componente | Tecnología | Justificación |
 |------------|------------|---------------|
@@ -27,7 +27,7 @@
 | **Event Store** | EventStoreDB / PostgreSQL | Event sourcing nativo, consistencia |
 | **Message Queue** | Amazon SQS | Dead letter queues, retry automático |
 
-### 6.4 Bases de Datos
+### 6.4 Bases de datos
 
 | Componente | Tecnología | Justificación |
 |------------|------------|---------------|
@@ -37,7 +37,7 @@
 | **Search/Analytics** | Elasticsearch (OpenSearch) | Full-text search, logs, analytics |
 | **Time Series** | TimescaleDB | Métricas, datos temporales |
 
-### 6.5 Infraestructura y Orquestación
+### 6.5 Infraestructura y orquestación
 
 | Componente | Tecnología | Justificación |
 |------------|------------|---------------|

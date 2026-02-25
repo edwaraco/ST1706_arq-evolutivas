@@ -1,6 +1,6 @@
-## 2. Requisitos No Funcionales
+## 2. Requisitos no funcionales
 
-Los requisitos no funcionales se especifican usando **Escenarios de Atributos de Calidad (QAS)** con el formato:
+Los requisitos no funcionales se especifican usando **escenarios de atributos de calidad (QAS)** con el formato:
 - **Fuente**: Origen del estímulo
 - **Estímulo**: Evento o condición que llega al sistema
 - **Artefacto**: Componente del sistema afectado
